@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Early Japan Olympic Arena | 2-Player Trivia & Skill Arcade</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --baby-blue-bg: #E0F2FE;
+      --baby-blue-accent: #0284C7;
+      --mint-green-bg: #DCFCE7;
+      --mint-green-accent: #10B981;
+      --gold-accent: #F59E0B;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 50%, #DCFCE7 100%);
+      color: #0F172A;
+      user-select: none;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Olympic Stadium Subtle Grid Pattern */
+    .stadium-pattern {
+      background-image:
+        radial-gradient(rgba(2, 132, 199, 0.12) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(16, 185, 129, 0.12) 1.5px, transparent 1.5px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+    }
+
+    /* Keyframe Animations */
+    @keyframes popBounce {
+      0% { transform: scale(0.85); opacity: 0; }
+      60% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes statBump {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.28); background-color: #FEF08A; }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes spotlightSweep {
+      0%, 100% { transform: rotate(-10deg) scale(1.05); opacity: 0.45; }
+      50% { transform: rotate(10deg) scale(1.15); opacity: 0.75; }
+    }
+
+    @keyframes pulseSteal {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+      50% { transform: scale(1.02); box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0.2; }
+    }
+
+    .animate-pop { animation: popBounce 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-stat-bump { animation: statBump 0.45s ease-out; }
+    .animate-spotlight { animation: spotlightSweep 4.5s ease-in-out infinite; }
+    .animate-steal { animation: pulseSteal 1.4s infinite; }
+    .animate-float { animation: floatSlow 3s ease-in-out infinite; }
+
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      pointer-events: none;
+      z-index: 80;
+      animation: confettiFall linear forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #E0F2FE; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #7DD3FC; border-radius: 999px; }
+  </style>
+</head>
+<body class="stadium-pattern min-h-screen flex flex-col">
+
+  <!-- ========================================================= -->
+  <!-- TOP OLYMPIC ARENA SCOREBOARD HEADER                       -->
+  <!-- ========================================================= -->
+  <header class="bg-white/95 backdrop-blur-md border-b-2 border-sky-200 shadow-sm sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Olympic Brand & Lesson Tag -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-white shadow-md border-2 border-white">
+          <span class="text-2xl">🏅</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">EAIS • Grade 8</span>
+            <span class="hidden sm:inline text-xs font-bold text-slate-500">Geography & Early Japan (pp. 440–445)</span>
+          </div>
+          <h1 class="font-display font-bold text-lg sm:text-xl text-slate-900 leading-tight">
+            Early Japan <span class="text-sky-600">Olympic Arena</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Live 2-Player Scoreboard (Visible during gameplay) -->
+      <div id="live-scoreboard" class="hidden items-center gap-2 sm:gap-3">
+        <!-- Player 1 Pill -->
+        <div id="hud-p1-card" class="flex items-center gap-2.5 px-3 py-1.5 rounded-2xl border-2 border-sky-400 bg-sky-50 transition-all">
+          <span class="text-xl hidden sm:inline">🏃‍♂️</span>
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <p id="hud-p1-name" class="text-xs font-extrabold text-sky-950 leading-none truncate max-w-[90px]">Player 1</p>
+              <span class="text-xs font-black text-sky-700"><span id="hud-p1-score">0</span> PTS</span>
+            </div>
+            <div class="flex items-center gap-1.5 mt-1">
+              <span id="hud-p1-q-pill" class="px-1.5 py-0.5 rounded-md bg-white border border-sky-200 text-[10px] font-extrabold text-slate-800">✅ Q: <span id="hud-p1-q">0</span></span>
+              <span id="hud-p1-g-pill" class="px-1.5 py-0.5 rounded-md bg-white border border-sky-200 text-[10px] font-extrabold text-slate-800">⚽ Goals: <span id="hud-p1-g">0</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="font-display font-bold text-xs text-slate-400 bg-slate-100 px-2 py-1 rounded-lg">VS</div>
+
+        <!-- Player 2 Pill -->
+        <div id="hud-p2-card" class="flex items-center gap-2.5 px-3 py-1.5 rounded-2xl border-2 border-emerald-400 bg-emerald-50 transition-all">
+          <span class="text-xl hidden sm:inline">🏃‍♀️</span>
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <p id="hud-p2-name" class="text-xs font-extrabold text-emerald-950 leading-none truncate max-w-[90px]">Player 2</p>
+              <span class="text-xs font-black text-emerald-700"><span id="hud-p2-score">0</span> PTS</span>
+            </div>
+            <div class="flex items-center gap-1.5 mt-1">
+              <span id="hud-p2-q-pill" class="px-1.5 py-0.5 rounded-md bg-white border border-emerald-200 text-[10px] font-extrabold text-slate-800">✅ Q: <span id="hud-p2-q">0</span></span>
+              <span id="hud-p2-g-pill" class="px-1.5 py-0.5 rounded-md bg-white border border-emerald-200 text-[10px] font-extrabold text-slate-800">⚽ Goals: <span id="hud-p2-g">0</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Header Utility Controls -->
+      <div class="flex items-center gap-2">
+        <button onclick="toggleRulesModal(true)" class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 font-extrabold text-xs flex items-center gap-1.5 transition">
+          <span>📋</span>
+          <span class="hidden sm:inline">How to Play</span>
+        </button>
+        <button onclick="toggleSound()" title="Toggle Stadium Audio" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 transition">
+          <span id="sound-icon">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- MAIN STADIUM STAGE                                        -->
+  <!-- ========================================================= -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col">
+
+    <!-- ======================================================= -->
+    <!-- SCREEN 1: 2-PLAYER SETUP & OLYMPIC ARENA GUIDE          -->
+    <!-- ======================================================= -->
+    <section id="screen-setup" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch my-auto">
+
+      <!-- Left Column: Stadium Overview & Turn-Steal Rules (7 Cols) -->
+      <div class="lg:col-span-7 bg-white rounded-3xl border-2 border-sky-200 shadow-xl p-5 sm:p-7 flex flex-col justify-between">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-xs font-extrabold uppercase tracking-wider mb-3">
+            <span>🏟️</span> 2-Player Local Olympic Trivia & Skill Arcade
+          </div>
+          <h2 class="font-display text-2xl sm:text-4xl font-bold text-slate-900 leading-tight mb-2">
+            Compete for Gold in <span class="text-sky-600">Early Japan</span>
+          </h2>
+          <p class="text-slate-600 text-sm leading-relaxed mb-5">
+            Two players share one device across <strong>4 Olympic Sport Rounds</strong>! Answer questions from your Grade 8 lesson to earn <strong>2 live shots</strong> per turn—or <strong>STEAL</strong> your opponent's turn if they miss!
+          </p>
+
+          <!-- 4 Olympic Sports Showcase -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5">
+            <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-center">
+              <div class="text-2xl mb-1">🏀</div>
+              <p class="text-[10px] font-extrabold uppercase text-sky-700">Round 1</p>
+              <p class="font-display font-bold text-sm text-slate-900">Basketball</p>
+              <p class="text-[10px] font-semibold text-slate-500">4 Questions</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+              <div class="text-2xl mb-1">⚽</div>
+              <p class="text-[10px] font-extrabold uppercase text-emerald-700">Round 2</p>
+              <p class="font-display font-bold text-sm text-slate-900">Football</p>
+              <p class="text-[10px] font-semibold text-slate-500">4 Questions</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-center">
+              <div class="text-2xl mb-1">🎾</div>
+              <p class="text-[10px] font-extrabold uppercase text-amber-700">Round 3</p>
+              <p class="font-display font-bold text-sm text-slate-900">Tennis</p>
+              <p class="text-[10px] font-semibold text-slate-500">4 Questions</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-purple-50 border border-purple-200 text-center">
+              <div class="text-2xl mb-1">🏹</div>
+              <p class="text-[10px] font-extrabold uppercase text-purple-700">Round 4</p>
+              <p class="font-display font-bold text-sm text-slate-900">Archery</p>
+              <p class="text-[10px] font-semibold text-slate-500">4 Questions</p>
+            </div>
+          </div>
+
+          <!-- Turn & Steal Rules Guide -->
+          <div class="bg-[#E0F2FE]/50 rounded-2xl border border-sky-200 p-4">
+            <h3 class="font-display font-bold text-sm text-slate-900 mb-2.5 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-sky-600 text-white text-xs flex items-center justify-center font-black">?</span>
+              How Turns & Steals Work
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="bg-white/95 p-3 rounded-xl border border-sky-100 shadow-sm flex items-start gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 font-black text-xs flex items-center justify-center shrink-0">1</span>
+                <div>
+                  <p class="font-extrabold text-xs text-slate-900">Alternating Turns</p>
+                  <p class="text-[11px] text-slate-600 mt-0.5">Player 1 & Player 2 alternate turns (2 questions each per sport round).</p>
+                </div>
+              </div>
+              <div class="bg-white/95 p-3 rounded-xl border border-sky-100 shadow-sm flex items-start gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 font-black text-xs flex items-center justify-center shrink-0">2</span>
+                <div>
+                  <p class="font-extrabold text-xs text-slate-900">Correct Answer = 2 Shots!</p>
+                  <p class="text-[11px] text-slate-600 mt-0.5">Get your question right (+100 pts) to unlock <strong>2 live shots</strong> in that sport!</p>
+                </div>
+              </div>
+              <div class="bg-white/95 p-3 rounded-xl border border-sky-100 shadow-sm flex items-start gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 font-black text-xs flex items-center justify-center shrink-0">3</span>
+                <div>
+                  <p class="font-extrabold text-xs text-slate-900">Wrong Answer = STEAL!</p>
+                  <p class="text-[11px] text-slate-600 mt-0.5">If you miss, your opponent immediately gets a chance to <strong>STEAL</strong> your 2 shots!</p>
+                </div>
+              </div>
+              <div class="bg-white/95 p-3 rounded-xl border border-sky-100 shadow-sm flex items-start gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 font-black text-xs flex items-center justify-center shrink-0">4</span>
+                <div>
+                  <p class="font-extrabold text-xs text-slate-900">Double-Shuffled 26-Q Bank</p>
+                  <p class="text-[11px] text-slate-600 mt-0.5">Every match shuffles 16 fresh questions AND randomizes A/B/C/D choices every single turn.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Player 1 & Player 2 Registration Card (5 Cols) -->
+      <div class="lg:col-span-5 bg-white rounded-3xl border-2 border-emerald-300 shadow-xl p-5 sm:p-7 flex flex-col justify-between">
+        <form onsubmit="startOlympicMatch(event)" class="space-y-5">
+          <div class="text-center pb-3 border-b border-slate-100">
+            <span class="text-3xl animate-float inline-block">🏆</span>
+            <h3 class="font-display text-2xl font-bold text-slate-900 mt-1">Athlete Registration</h3>
+            <p class="text-xs font-semibold text-slate-500">Enter both players' names to enter the stadium</p>
+          </div>
+
+          <!-- Player 1 Input -->
+          <div class="p-4 rounded-2xl bg-[#E0F2FE]/60 border-2 border-sky-300">
+            <div class="flex items-center gap-3 mb-2">
+              <div class="w-11 h-11 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-2xl shadow-sm">
+                🏃‍♂️
+              </div>
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 block">Team Sky Blue</span>
+                <label for="input-p1" class="font-display font-bold text-base text-slate-900">Player 1 Name</label>
+              </div>
+            </div>
+            <input
+              type="text"
+              id="input-p1"
+              required
+              maxlength="20"
+              placeholder="Enter Player 1 name..."
+              class="w-full px-4 py-3 rounded-xl bg-white border-2 border-sky-300 focus:border-sky-600 outline-none font-bold text-sm text-slate-900 transition"
+            />
+          </div>
+
+          <!-- Player 2 Input -->
+          <div class="p-4 rounded-2xl bg-[#DCFCE7]/60 border-2 border-emerald-300">
+            <div class="flex items-center gap-3 mb-2">
+              <div class="w-11 h-11 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl shadow-sm">
+                🏃‍♀️
+              </div>
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 block">Team Mint Green</span>
+                <label for="input-p2" class="font-display font-bold text-base text-slate-900">Player 2 Name</label>
+              </div>
+            </div>
+            <input
+              type="text"
+              id="input-p2"
+              required
+              maxlength="20"
+              placeholder="Enter Player 2 name..."
+              class="w-full px-4 py-3 rounded-xl bg-white border-2 border-emerald-300 focus:border-emerald-600 outline-none font-bold text-sm text-slate-900 transition"
+            />
+          </div>
+
+          <div id="setup-warning" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-700 text-xs font-extrabold text-center">
+            Please enter names for both Player 1 and Player 2!
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-sky-600 via-sky-500 to-emerald-500 hover:from-sky-700 hover:to-emerald-600 text-white font-display font-bold text-lg shadow-lg shadow-sky-500/25 transform hover:-translate-y-0.5 transition flex items-center justify-center gap-2.5"
+          >
+            <span>Start Olympics</span>
+            <span>🔥</span>
+          </button>
+        </form>
+
+        <p class="text-center text-[11px] font-bold text-slate-400 mt-4">
+          Covers 100% of EAIS Grade 8 Lesson: Geography & Early Japan
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- SCREEN 2: ACTIVE OLYMPIC ARENA (TRIVIA + 4 SPORT GAMES) -->
+    <!-- ======================================================= -->
+    <section id="screen-arena" class="hidden flex-col gap-4">
+
+      <!-- 4-Round Olympic Progress Stepper -->
+      <div class="bg-white/95 rounded-2xl border border-sky-200 shadow-sm p-3">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2" id="round-tabs">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- PHASE A: TRIVIA & STEAL CARD -->
+      <div id="phase-trivia" class="bg-white rounded-3xl border-2 border-sky-200 shadow-xl p-5 sm:p-8 animate-pop">
+        <!-- Active Turn / Steal Banner -->
+        <div id="turn-banner" class="rounded-2xl p-3.5 sm:p-4 mb-5 flex flex-wrap items-center justify-between gap-3 border-2 border-sky-300 bg-sky-50">
+          <div class="flex items-center gap-3">
+            <div id="turn-avatar" class="w-12 h-12 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-2xl shadow-sm">
+              🏃‍♂️
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="turn-badge" class="px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-[11px] font-extrabold uppercase tracking-wider">Player 1 Turn</span>
+                <span id="question-counter-tag" class="text-xs font-bold text-slate-500">Round 1 • Question 1 of 4</span>
+              </div>
+              <h3 id="turn-headline" class="font-display font-bold text-lg sm:text-xl text-slate-900 mt-0.5">
+                Player 1 — Answer correctly for 2 Basketball Shots!
+              </h3>
+            </div>
+          </div>
+
+          <div class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-right">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Reward</span>
+            <span id="reward-sport-label" class="font-display font-bold text-sm text-sky-700">🏀 2 Free Throws</span>
+          </div>
+        </div>
+
+        <!-- Question Prompt -->
+        <div class="mb-5">
+          <span id="q-topic-pill" class="inline-block px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-extrabold mb-2.5">
+            📚 Geography of Japan
+          </span>
+          <h4 id="q-prompt" class="text-lg sm:text-2xl font-extrabold text-slate-900 leading-snug">
+            Loading question...
+          </h4>
+        </div>
+
+        <!-- 4 Multiple Choice Options -->
+        <div id="q-options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Instant Feedback & Explanation Box -->
+        <div id="q-feedback-box" class="hidden mt-5 p-4 rounded-2xl border-2">
+          <div class="flex items-start gap-3">
+            <span id="q-fb-icon" class="text-2xl shrink-0">✅</span>
+            <div class="flex-1">
+              <p id="q-fb-title" class="font-display font-bold text-base sm:text-lg"></p>
+              <p id="q-fb-explanation" class="text-xs sm:text-sm mt-1 leading-relaxed"></p>
+            </div>
+          </div>
+          <div class="mt-4 flex justify-end">
+            <button
+              id="btn-after-trivia"
+              onclick="proceedAfterTrivia()"
+              class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-sky-600 to-emerald-500 hover:from-sky-700 hover:to-emerald-600 text-white font-display font-bold text-base shadow-md transition flex items-center justify-center gap-2"
+            >
+              <span id="btn-after-trivia-text">Take Your 2 Olympic Shots!</span>
+              <span>➔</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE B: INTERACTIVE OLYMPIC SPORT MINI-GAME CANVAS (2 SHOTS) -->
+      <div id="phase-sport" class="hidden bg-white rounded-3xl border-2 border-emerald-300 shadow-xl overflow-hidden animate-pop">
+        <!-- Sport Top Strip -->
+        <div class="bg-gradient-to-r from-sky-600 to-emerald-500 text-white px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <span id="sport-header-icon" class="text-2xl sm:text-3xl">🏀</span>
+            <div>
+              <h3 id="sport-header-title" class="font-display font-bold text-base sm:text-lg leading-tight">Round 1: Olympic Basketball</h3>
+              <p id="sport-shooter-label" class="text-xs font-bold text-sky-100">Active Athlete: Player 1</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="shot-counter-badge" class="px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-display font-bold text-xs sm:text-sm shadow-sm">
+              Shot 1 of 2
+            </span>
+            <span class="px-3 py-1.5 rounded-xl bg-white/20 backdrop-blur-sm font-extrabold text-xs">
+              +<span id="mini-session-pts">0</span> PTS
+            </span>
+          </div>
+        </div>
+
+        <!-- Interactive 60fps HTML5 Game Canvas -->
+        <div class="relative w-full h-[330px] sm:h-[400px] bg-sky-50">
+          <canvas id="sport-canvas" class="w-full h-full block cursor-pointer"></canvas>
+
+          <!-- Shot Result Banner Overlay -->
+          <div id="canvas-callout" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center">
+            <div class="bg-white/95 backdrop-blur-md px-6 py-4 rounded-3xl border-4 border-amber-400 shadow-2xl text-center animate-pop">
+              <p id="canvas-callout-title" class="font-display text-2xl sm:text-4xl font-bold text-emerald-600">SWISH! +150 PTS</p>
+              <p id="canvas-callout-sub" class="text-xs sm:text-sm font-extrabold text-slate-600 mt-1">Preparing Shot 2 of 2...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sport Action Control Bar -->
+        <div class="bg-slate-50 px-4 sm:px-6 py-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p id="sport-control-hint" class="text-xs sm:text-sm font-bold text-slate-700 text-center sm:text-left">
+            Press <kbd class="px-2 py-0.5 rounded bg-white border border-slate-300 font-black">SPACEBAR</kbd> or tap the big button when the needle hits the green sweet spot!
+          </p>
+          <button
+            id="btn-sport-action"
+            onclick="handleSportTrigger()"
+            class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-95 disabled:opacity-45 text-slate-950 font-display font-bold text-lg shadow-lg shadow-amber-500/30 transition shrink-0"
+          >
+            🏀 LOCK & SHOOT!
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- SCREEN 3: FULL-SCREEN WINNER CELEBRATION OVERLAY        -->
+    <!-- ======================================================= -->
+    <section id="screen-podium" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-sky-950 via-slate-900 to-emerald-950 text-white overflow-y-auto flex items-center justify-center p-4 sm:p-8 animate-pop">
+      <!-- Stadium Spotlights -->
+      <div class="pointer-events-none fixed inset-0 overflow-hidden">
+        <div class="animate-spotlight absolute -top-20 left-1/4 w-72 h-[120vh] bg-gradient-to-b from-amber-300/25 via-sky-300/10 to-transparent blur-2xl"></div>
+        <div class="animate-spotlight absolute -top-20 right-1/4 w-72 h-[120vh] bg-gradient-to-b from-emerald-300/25 via-amber-200/10 to-transparent blur-2xl" style="animation-delay: 1.5s;"></div>
+      </div>
+
+      <div class="relative z-10 w-full max-w-5xl bg-white/95 text-slate-900 rounded-[2rem] border-4 border-amber-400 shadow-2xl p-6 sm:p-10 text-center">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-xs uppercase tracking-wider mb-3 border border-amber-300">
+          <span>🏟️</span> EAIS Grade 8 Olympic Championship Complete
+        </div>
+
+        <!-- Huge Full-Width Winner Banner -->
+        <div class="my-3 py-5 px-4 rounded-3xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 border-2 border-amber-500 shadow-lg">
+          <div class="text-5xl sm:text-6xl mb-1 animate-float">🏆</div>
+          <p id="winner-subtitle-tag" class="text-xs sm:text-sm font-black uppercase tracking-[0.2em] text-amber-950">
+            OLYMPIC GOLD CHAMPION
+          </p>
+          <h2 id="winner-giant-name" class="font-display text-3xl sm:text-6xl font-bold text-slate-950 tracking-tight break-words mt-1">
+            PLAYER NAME
+          </h2>
+        </div>
+
+        <!-- Side-by-Side Final Breakdown (Score + Correct Questions + Goals Scored) -->
+        <div id="podium-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5 my-6 items-stretch">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mt-4">
+          <button
+            onclick="playAgainShuffled()"
+            class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-sky-600 to-emerald-500 hover:from-sky-700 hover:to-emerald-600 text-white font-display font-bold text-lg shadow-lg transition inline-flex items-center justify-center gap-2.5"
+          >
+            <span>🔄 Play Again (New Random Questions)</span>
+          </button>
+          <button
+            onclick="returnToSetupScreen()"
+            class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 border-2 border-slate-300 font-display font-bold text-base transition inline-flex items-center justify-center gap-2"
+          >
+            <span>👥 Change Players</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: OLYMPIC RULES REFERENCE                            -->
+  <!-- ========================================================= -->
+  <div id="rules-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl border-2 border-sky-300 shadow-2xl p-6 animate-pop">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+        <h3 class="font-display text-xl font-bold text-slate-900">🏅 Olympic Arena Rules</h3>
+        <button onclick="toggleRulesModal(false)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm text-slate-700">
+        <div class="p-3 rounded-xl bg-sky-50 border border-sky-200">
+          <p class="font-extrabold text-sky-950">1. Alternating Turns (4 Questions per Round)</p>
+          <p class="mt-0.5">Each sport round has 4 questions: Player 1 gets Questions 1 & 3, and Player 2 gets Questions 2 & 4.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+          <p class="font-extrabold text-emerald-950">2. Correct Answer = 2 Shots!</p>
+          <p class="mt-0.5">Answering your question earns <strong>+100 pts</strong> and unlocks <strong>2 live shots</strong> in the active Olympic sport (up to +300 bonus pts!).</p>
+        </div>
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+          <p class="font-extrabold text-amber-950">3. Wrong Answer = Opponent Steal!</p>
+          <p class="mt-0.5">If you miss a question, your opponent gets an immediate <strong>STEAL</strong> chance on that same question (with your wrong option removed). If they answer right, they steal your 2 shots!</p>
+        </div>
+      </div>
+      <button onclick="toggleRulesModal(false)" class="mt-5 w-full py-3 rounded-2xl bg-sky-600 text-white font-display font-bold text-base">
+        Got It — Back to Arena!
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT: AUDIO, 20-QUESTION BANK, TURN/STEAL & 4 SPORTS -->
+  <!-- ========================================================= -->
+  <script>
+    /**
+     * 1. WEB AUDIO API STADIUM SOUND SYNTHESIZER
+     * Zero external sound files — synthesizes referee whistle, swish, soccer kick,
+     * tennis hit, bow twang, crowd cheer, and buzzer cleanly.
+     */
+    const StadiumAudio = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+      },
+      tone(freq, type = 'sine', dur = 0.2, vol = 0.14, delay = 0, slideTo = null) {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.03);
+        } catch (e) {}
+      },
+      noise(dur = 0.25, vol = 0.12, delay = 0) {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          const now = this.ctx.currentTime + delay;
+          const bufferSize = this.ctx.sampleRate * dur;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+          const src = this.ctx.createBufferSource();
+          src.buffer = buffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1200, now);
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          src.start(now);
+        } catch (e) {}
+      },
+      whistle() {
+        this.tone(2850, 'sine', 0.16, 0.12, 0, 3100);
+        this.tone(3050, 'sine', 0.24, 0.12, 0.18, 2900);
+      },
+      correct() {
+        this.tone(523.25, 'triangle', 0.18, 0.15, 0);
+        this.tone(659.25, 'triangle', 0.18, 0.15, 0.08);
+        this.tone(783.99, 'triangle', 0.28, 0.17, 0.16);
+      },
+      stealAlert() {
+        this.tone(440, 'sawtooth', 0.14, 0.11, 0);
+        this.tone(587.33, 'sawtooth', 0.22, 0.12, 0.12);
+      },
+      buzzer() {
+        this.tone(155, 'sawtooth', 0.32, 0.13, 0, 120);
+      },
+      kick() {
+        this.tone(140, 'sine', 0.18, 0.28, 0, 45);
+      },
+      tennisHit() {
+        this.tone(360, 'triangle', 0.12, 0.2, 0, 180);
+      },
+      bowTwang() {
+        this.tone(240, 'sawtooth', 0.24, 0.15, 0, 110);
+      },
+      swish() {
+        this.noise(0.28, 0.18, 0);
+        this.tone(660, 'triangle', 0.22, 0.15, 0.05);
+        this.tone(987.77, 'triangle', 0.3, 0.16, 0.12);
+      },
+      crowdCheer() {
+        this.noise(0.55, 0.14, 0);
+        this.tone(523.25, 'triangle', 0.25, 0.14, 0);
+        this.tone(659.25, 'triangle', 0.25, 0.14, 0.09);
+        this.tone(783.99, 'triangle', 0.25, 0.14, 0.18);
+        this.tone(1046.5, 'triangle', 0.45, 0.18, 0.27);
+      }
+    };
+
+    function toggleSound() {
+      StadiumAudio.muted = !StadiumAudio.muted;
+      document.getElementById('sound-icon').textContent = StadiumAudio.muted ? '🔇' : '🔊';
+    }
+
+    /**
+     * 2. COMPREHENSIVE 26-QUESTION LESSON BANK (EAIS Grade 8, Pages 440–445)
+     * Every question tracks its correct answer by exact text so options are
+     * freshly shuffled into random A/B/C/D positions on every single turn!
+     */
+    const LESSON_QUESTION_BANK = [
+      {
+        id: 1,
+        topic: "Geography of Japan",
+        q: "Approximately what percentage of Japan's islands is composed of mountains?",
+        options: ["About 80%", "About 20%", "About 45%", "Less than 10%"],
+        correctText: "About 80%",
+        explanation: "The islands of Japan are composed of mainly mountains—about 80% of the land."
+      },
+      {
+        id: 2,
+        topic: "Geography & Settlement",
+        q: "Because 80% of Japan is mountainous, where did most early Japanese people live?",
+        options: [
+          "In the flatter areas or along the coasts",
+          "High on steep volcanic peaks",
+          "In underground mountain tunnels",
+          "In central desert valleys"
+        ],
+        correctText: "In the flatter areas or along the coasts",
+        explanation: "Because of the mountains, most people lived in the flatter areas or along the coasts in order to fish and farm."
+      },
+      {
+        id: 3,
+        topic: "Geography & Diet",
+        q: "Why has seafood always been an important part of the Japanese diet?",
+        options: [
+          "People lived along the coasts and relied on fishing",
+          "Growing rice or vegetables was banned by law",
+          "Japan had no mountains or rivers",
+          "Fish was imported exclusively from India"
+        ],
+        correctText: "People lived along the coasts and relied on fishing",
+        explanation: "Living along the coasts so they could fish explains why seafood was always an important part of the Japanese diet."
+      },
+      {
+        id: 4,
+        topic: "Geography & Culture",
+        q: "How did Japan's island location affect the development of its culture?",
+        options: [
+          "It separated them from the rest of Asia, allowing them to develop their own culture",
+          "It prevented Japan from ever receiving ideas from China or Korea",
+          "It forced Japan to become part of mainland Europe",
+          "It stopped anyone from fishing in the ocean"
+        ],
+        correctText: "It separated them from the rest of Asia, allowing them to develop their own culture",
+        explanation: "Japan's location separated them from the rest of Asia, allowing the Japanese to develop their own unique culture."
+      },
+      {
+        id: 5,
+        topic: "Regional Influences",
+        q: "Although separated by sea from mainland Asia, which two neighboring cultures influenced early Japan?",
+        options: ["Korea and China", "Egypt and Greece", "Persia and Arabia", "Spain and Portugal"],
+        correctText: "Korea and China",
+        explanation: "Japan wasn't completely isolated—they had major cultural influences from Korea and China."
+      },
+      {
+        id: 6,
+        topic: "The Ainu",
+        q: "What do historians know about where the early Ainu culture in Japan originally came from?",
+        options: [
+          "Historians aren't quite sure where the Ainu came from",
+          "They sailed across the Atlantic from Rome",
+          "They marched from southern India",
+          "They were founded by Prince Shotoku"
+        ],
+        correctText: "Historians aren't quite sure where the Ainu came from",
+        explanation: "The Ainu developed an early culture in Japan, and historians aren't quite sure where they came from."
+      },
+      {
+        id: 7,
+        topic: "The Ainu Culture",
+        q: "What did the traditional lip tattoos worn by Ainu women signify?",
+        options: [
+          "Protection, preparation for the afterlife, and beauty",
+          "Membership in the Chinese royal court",
+          "Punishment for breaking village laws",
+          "Rank as a Buddhist temple builder"
+        ],
+        correctText: "Protection, preparation for the afterlife, and beauty",
+        explanation: "Ainu women had tattoos on their lips that signified protection, preparation for the afterlife, and beauty."
+      },
+      {
+        id: 8,
+        topic: "The Ainu Migration",
+        q: "After getting into conflicts over land, to which northern island were the Ainu driven back?",
+        options: ["Hokkaido", "Kyushu", "Shikoku", "Taiwan"],
+        correctText: "Hokkaido",
+        explanation: "The Ainu ended up getting into conflict over land and, as a result, were driven back to the island of Hokkaido."
+      },
+      {
+        id: 9,
+        topic: "The First Japanese",
+        q: "Who eventually became the 'first Japanese'?",
+        options: [
+          "The people who lived south of the Ainu in clan-ruled villages",
+          "Invaders from northern Siberia",
+          "Sailors from the Mediterranean Sea",
+          "Merchants from the Arabian Peninsula"
+        ],
+        correctText: "The people who lived south of the Ainu in clan-ruled villages",
+        explanation: "The people who lived south of the Ainu in villages ruled by clans eventually became the first Japanese."
+      },
+      {
+        id: 10,
+        topic: "Vocabulary: Clans",
+        q: "What is the correct definition of 'Clans' in early Japan?",
+        options: [
+          "Extended families in Japan that ruled certain villages and towns",
+          "Buddhist monasteries built by Korean monks",
+          "Written symbols borrowed from Chinese scholars",
+          "Officials who ruled for a child emperor"
+        ],
+        correctText: "Extended families in Japan that ruled certain villages and towns",
+        explanation: "Clans were extended families in Japan that ruled certain villages and towns."
+      },
+      {
+        id: 11,
+        topic: "Clan Chiefs",
+        q: "What two types of power did the head of every early Japanese clan (the Clan Chief) hold?",
+        options: [
+          "Religious and political powers",
+          "Only naval and shipbuilding powers",
+          "Only tax collection duties",
+          "Powers granted by the Korean king"
+        ],
+        correctText: "Religious and political powers",
+        explanation: "Clan chiefs had both religious and political powers, performing rituals that became central to Shinto."
+      },
+      {
+        id: 12,
+        topic: "Vocabulary: Shinto",
+        q: "What is the central belief of 'Shinto' (Shintoism), Japan's traditional religion?",
+        options: [
+          "Everything in life contains a spirit",
+          "Only emperors have a connection to nature",
+          "All traditional shrines must be replaced",
+          "Writing is forbidden in religious ceremonies"
+        ],
+        correctText: "Everything in life contains a spirit",
+        explanation: "Shinto or Shintoism is a traditional Japanese religion based on the belief system that everything in life contains a spirit."
+      },
+      {
+        id: 13,
+        topic: "Learning from Neighbors",
+        q: "How did Japanese rulers actively learn about the cultures of China and Korea?",
+        options: [
+          "They sent representatives to China and Korea and invited people from there to move to Japan",
+          "They conquered China and Korea with samurai armies",
+          "They banned all foreign ships from Japanese harbors",
+          "They relied only on travelers' rumors"
+        ],
+        correctText: "They sent representatives to China and Korea and invited people from there to move to Japan",
+        explanation: "Rulers of Japan sent representatives to China and Korea to gather information and invited people from China and Korea to move to Japan."
+      },
+      {
+        id: 14,
+        topic: "Changes in Language",
+        q: "Why did the earliest Japanese writing use Chinese characters?",
+        options: [
+          "The Japanese didn't have their own written language at the time",
+          "Spoken Japanese and spoken Chinese were the exact same language",
+          "Shinto forbade creating new Japanese symbols",
+          "Chinese rulers outlawed spoken Japanese"
+        ],
+        correctText: "The Japanese didn't have their own written language at the time",
+        explanation: "Japan didn't have its own written language at the time, so they used Chinese letters/characters to convey Japanese words."
+      },
+      {
+        id: 15,
+        topic: "Chinese Philosophy",
+        q: "How did the ideas of the Chinese philosopher Confucius influence Japan?",
+        options: [
+          "They helped shape Japanese culture and family life",
+          "They taught Japanese fishermen how to navigate oceans",
+          "They eliminated respect for parents and elders",
+          "They replaced Shinto shrines with pyramids"
+        ],
+        correctText: "They helped shape Japanese culture and family life",
+        explanation: "The ideas of the Chinese philosopher Confucius (Confucianism) helped shape Japanese culture and family life."
+      },
+      {
+        id: 16,
+        topic: "Arrival of Buddhism",
+        q: "From which neighboring country did Buddhism originally come to Japan?",
+        options: ["Korea", "Russia", "Egypt", "Australia"],
+        correctText: "Korea",
+        explanation: "Buddhism came to Japan from Korea."
+      },
+      {
+        id: 17,
+        topic: "Vocabulary: Regent",
+        q: "What is a 'Regent', the role Prince Shotoku held when he helped rule Japan at age 20?",
+        options: [
+          "A person who rules a country for someone who is unable to rule alone",
+          "A village fisherman who leads a coastal clan",
+          "A foreign ambassador sent from Korea",
+          "A poet who writes Shinto songs"
+        ],
+        correctText: "A person who rules a country for someone who is unable to rule alone",
+        explanation: "A regent is a person who rules a country for someone who is unable to rule alone."
+      },
+      {
+        id: 18,
+        topic: "Prince Shotoku's Legends",
+        q: "According to an early biography, what legendary abilities showed Prince Shotoku's great wisdom?",
+        options: [
+          "He was able to talk as soon as he was born and never made a wrong decision",
+          "He could swim across the Pacific Ocean in one day",
+          "He defeated 1,000 warriors single-handedly",
+          "He invented the magnetic compass"
+        ],
+        correctText: "He was able to talk as soon as he was born and never made a wrong decision",
+        explanation: "Legends developed about Shotoku's wisdom claiming he could talk as soon as he was born and never made a wrong decision."
+      },
+      {
+        id: 19,
+        topic: "Shotoku & Buddhism",
+        q: "How did Prince Shotoku work to change people's minds and make Buddhism popular in Japan?",
+        options: [
+          "He built a grand Buddhist temple and wrote commentaries on Buddhist teachings",
+          "He destroyed all Shinto shrines across the islands",
+          "He forced every citizen to move to China",
+          "He banned traditional Japanese clothing"
+        ],
+        correctText: "He built a grand Buddhist temple and wrote commentaries on Buddhist teachings",
+        explanation: "Shotoku built a grand Buddhist temple that still stands today and wrote commentaries on Buddhist teachings, making Buddhism very popular, especially among nobles."
+      },
+      {
+        id: 20,
+        topic: "Shotoku & Government",
+        q: "Why did Prince Shotoku's plan to give Japan's emperors more power like China's emperors fail?",
+        options: [
+          "Many clan leaders opposed the plan because they were afraid they would lose power to the emperor",
+          "The emperor refused to live in Japan",
+          "China invaded Japan to stop the reform",
+          "Nobody in Japan knew how to write laws"
+        ],
+        correctText: "Many clan leaders opposed the plan because they were afraid they would lose power to the emperor",
+        explanation: "Many clan leaders opposed Shotoku's government plans because they feared losing their power, so Japan's emperors gained little power."
+      },
+      {
+        id: 21,
+        topic: "Geography & Farming",
+        q: "Why was farmland scarce in early Japan, forcing people to rely heavily on the sea?",
+        options: [
+          "Only about 20% of Japan is flat land while 80% is steep mountains",
+          "The entire country was covered in glaciers year-round",
+          "Heavy sandstorms buried all rivers",
+          "Farming tools were banned by Shinto priests"
+        ],
+        correctText: "Only about 20% of Japan is flat land while 80% is steep mountains",
+        explanation: "With 80% of the land covered by mountains, only around 20% flat coastal land was suitable for farming."
+      },
+      {
+        id: 22,
+        topic: "Shinto Rituals",
+        q: "How were early Shinto rituals connected to village leadership in Japan?",
+        options: [
+          "Clan chiefs performed religious rituals that became a central part of Shinto",
+          "Only Chinese ambassadors were allowed to perform Shinto ceremonies",
+          "Shinto rituals were abolished before clans existed",
+          "Fishermen elected a new emperor every month"
+        ],
+        correctText: "Clan chiefs performed religious rituals that became a central part of Shinto",
+        explanation: "Clan chiefs held both political and religious authority, leading rituals that became central to Shinto."
+      },
+      {
+        id: 23,
+        topic: "Buddhism & Shinto",
+        q: "When Buddhism was first introduced to Japan, how did most ordinary people respond?",
+        options: [
+          "Most people preferred to keep their traditional religion, Shinto",
+          "Everyone immediately abandoned Shinto shrines",
+          "People moved away from the coasts into the mountains",
+          "All clan chiefs became Buddhist monks"
+        ],
+        correctText: "Most people preferred to keep their traditional religion, Shinto",
+        explanation: "Most people initially preferred their traditional religion, Shinto, until Prince Shotoku championed Buddhism."
+      },
+      {
+        id: 24,
+        topic: "Buddhism Among Nobles",
+        q: "Which group in Japanese society especially embraced Buddhism thanks to Prince Shotoku's efforts?",
+        options: [
+          "Japanese nobles",
+          "Northern Ainu hunters",
+          "Foreign Roman merchants",
+          "Mountain bandits"
+        ],
+        correctText: "Japanese nobles",
+        explanation: "Because of Shotoku's temples and commentaries, Buddhism became very popular, especially among Japanese nobles."
+      },
+      {
+        id: 25,
+        topic: "Prince Shotoku's Background",
+        q: "At what young age did Prince Shotoku begin helping to rule Japan as regent?",
+        options: [
+          "20 years old",
+          "50 years old",
+          "65 years old",
+          "8 years old"
+        ],
+        correctText: "20 years old",
+        explanation: "Prince Shotoku (573–621) helped rule Japan as regent when he was only 20 years old."
+      },
+      {
+        id: 26,
+        topic: "Cultural Exchange",
+        q: "Besides sending Japanese representatives to China and Korea, what else did Japanese rulers do to learn their cultures?",
+        options: [
+          "They invited people from China and Korea to move to Japan",
+          "They closed all ports for 500 years",
+          "They burned all Chinese books",
+          "They banned travel across the Sea of Japan"
+        ],
+        correctText: "They invited people from China and Korea to move to Japan",
+        explanation: "Japanese leaders both sent representatives abroad and invited people from China and Korea to move to Japan."
+      }
+    ];
+
+    /**
+     * 3. 4 OLYMPIC ROUNDS CONFIGURATION
+     */
+    const OLYMPIC_ROUNDS = [
+      {
+        roundNum: 1,
+        sportId: "basketball",
+        title: "Basketball",
+        fullTitle: "Round 1: Olympic Basketball",
+        icon: "🏀",
+        shotLabel: "2 Free Throws",
+        hint: "Press SPACEBAR or tap LOCK & SHOOT when the power needle enters the green swish zone!"
+      },
+      {
+        roundNum: 2,
+        sportId: "football",
+        title: "Football",
+        fullTitle: "Round 2: Olympic Football Penalty",
+        icon: "⚽",
+        shotLabel: "2 Penalty Kicks",
+        hint: "Aim past the diving goalkeeper! Press SPACEBAR or tap KICK when the target aligns with an open corner!"
+      },
+      {
+        roundNum: 3,
+        sportId: "tennis",
+        title: "Tennis",
+        fullTitle: "Round 3: Olympic Tennis Serve",
+        icon: "🎾",
+        shotLabel: "2 Target Serves",
+        hint: "Hit the glowing baseline targets! Press SPACEBAR or tap SERVE when the power bar hits green!"
+      },
+      {
+        roundNum: 4,
+        sportId: "archery",
+        title: "Archery",
+        fullTitle: "Round 4: Olympic Archery Bullseye",
+        icon: "🏹",
+        shotLabel: "2 Arrow Shots",
+        hint: "Steady your bow! Press SPACEBAR or tap RELEASE ARROW as the sight crosses the Gold Bullseye!"
+      }
+    ];
+
+    /**
+     * 4. GAME STATE & TURN/STEAL CONTROLLER
+     */
+    let state = {
+      p1Name: "Player 1",
+      p2Name: "Player 2",
+      p1Score: 0,
+      p2Score: 0,
+      p1Correct: 0,
+      p1Goals: 0,
+      p1Total: 0,
+      p2Correct: 0,
+      p2Goals: 0,
+      p2Total: 0,
+      shuffledQuestions: [], // 16 shuffled questions with shuffled options
+      roundIndex: 0,         // 0..3
+      qInRoundIndex: 0,      // 0..3 (0 & 2 = P1 primary, 1 & 3 = P2 primary)
+      primaryPlayer: 1,      // 1 or 2 (who owns this question slot)
+      answeringPlayer: 1,    // 1 or 2 (switches to opponent during STEAL)
+      isStealAttempt: false,
+      disabledOptionIdx: -1,
+      questionResolved: false,
+      earnedShotsPlayer: null // 1 or 2 if someone earned 2 shots, or null if both missed
+    };
+
+    // Fisher-Yates Shuffle
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Builds a doubly-randomized set of 16 questions:
+     * 1) Shuffles all 26 lesson questions and slices 16 fresh ones.
+     * 2) Shuffles the 4 answer choices inside EVERY question and computes its new random index!
+     */
+    function buildShuffledMatchQuestions() {
+      const picked = shuffleArray(LESSON_QUESTION_BANK).slice(0, 16);
+      return picked.map(item => {
+        const mixedOptions = shuffleArray(item.options);
+        const newAnswerIdx = mixedOptions.indexOf(item.correctText);
+        return {
+          ...item,
+          options: mixedOptions,
+          answer: newAnswerIdx
+        };
+      });
+    }
+
+    function startOlympicMatch(e) {
+      e.preventDefault();
+      const p1 = document.getElementById('input-p1').value.trim();
+      const p2 = document.getElementById('input-p2').value.trim();
+      const warn = document.getElementById('setup-warning');
+
+      if (!p1 || !p2) {
+        warn.classList.remove('hidden');
+        return;
+      }
+      warn.classList.add('hidden');
+
+      state.p1Name = p1;
+      state.p2Name = p2;
+      initMatchData();
+
+      StadiumAudio.whistle();
+
+      document.getElementById('hud-p1-name').textContent = state.p1Name;
+      document.getElementById('hud-p2-name').textContent = state.p2Name;
+      document.getElementById('live-scoreboard').classList.remove('hidden');
+      document.getElementById('live-scoreboard').classList.add('flex');
+
+      document.getElementById('screen-setup').classList.add('hidden');
+      document.getElementById('screen-podium').classList.add('hidden');
+      document.getElementById('screen-arena').classList.remove('hidden');
+      document.getElementById('screen-arena').classList.add('flex');
+
+      loadCurrentQuestion();
+    }
+
+    function playAgainShuffled() {
+      initMatchData();
+      StadiumAudio.whistle();
+      document.getElementById('screen-podium').classList.add('hidden');
+      document.getElementById('screen-arena').classList.remove('hidden');
+      document.getElementById('screen-arena').classList.add('flex');
+      loadCurrentQuestion();
+    }
+
+    function returnToSetupScreen() {
+      StadiumAudio.whistle();
+      document.getElementById('screen-podium').classList.add('hidden');
+      document.getElementById('screen-arena').classList.add('hidden');
+      document.getElementById('live-scoreboard').classList.add('hidden');
+      document.getElementById('live-scoreboard').classList.remove('flex');
+      document.getElementById('screen-setup').classList.remove('hidden');
+    }
+
+    function initMatchData() {
+      state.p1Score = 0;
+      state.p2Score = 0;
+      state.p1Correct = 0;
+      state.p1Goals = 0;
+      state.p1Total = 0;
+      state.p2Correct = 0;
+      state.p2Goals = 0;
+      state.p2Total = 0;
+      // Pick 16 doubly-randomized questions (shuffled order + shuffled A/B/C/D options)
+      state.shuffledQuestions = buildShuffledMatchQuestions();
+      state.roundIndex = 0;
+      state.qInRoundIndex = 0;
+      updateScoreboardHUD();
+    }
+
+    function triggerStatBump(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.classList.remove('animate-stat-bump');
+      void el.offsetWidth;
+      el.classList.add('animate-stat-bump');
+    }
+
+    function updateScoreboardHUD(bumpType = null, playerNum = null) {
+      document.getElementById('hud-p1-score').textContent = state.p1Score.toLocaleString();
+      document.getElementById('hud-p2-score').textContent = state.p2Score.toLocaleString();
+      document.getElementById('hud-p1-q').textContent = state.p1Correct;
+      document.getElementById('hud-p1-g').textContent = state.p1Goals;
+      document.getElementById('hud-p2-q').textContent = state.p2Correct;
+      document.getElementById('hud-p2-g').textContent = state.p2Goals;
+
+      if (bumpType === 'q' && playerNum) {
+        triggerStatBump(`hud-p${playerNum}-q-pill`);
+      } else if (bumpType === 'g' && playerNum) {
+        triggerStatBump(`hud-p${playerNum}-g-pill`);
+      }
+
+      const p1Card = document.getElementById('hud-p1-card');
+      const p2Card = document.getElementById('hud-p2-card');
+
+      if (state.answeringPlayer === 1) {
+        p1Card.classList.add('ring-4', 'ring-sky-300', 'scale-105');
+        p2Card.classList.remove('ring-4', 'ring-emerald-300', 'scale-105');
+      } else {
+        p2Card.classList.add('ring-4', 'ring-emerald-300', 'scale-105');
+        p1Card.classList.remove('ring-4', 'ring-sky-300', 'scale-105');
+      }
+    }
+
+    function renderRoundTabs() {
+      const el = document.getElementById('round-tabs');
+      el.innerHTML = OLYMPIC_ROUNDS.map((r, idx) => {
+        const isDone = idx < state.roundIndex;
+        const isActive = idx === state.roundIndex;
+        let cls = "bg-slate-50 border-slate-200 text-slate-400";
+        if (isDone) cls = "bg-emerald-50 border-emerald-300 text-emerald-900";
+        else if (isActive) cls = "bg-sky-50 border-sky-500 text-slate-900 shadow-sm";
+
+        return `
+          <div class="px-3 py-2 rounded-xl border-2 ${cls} flex items-center gap-2.5">
+            <span class="text-xl">${isDone ? '✅' : r.icon}</span>
+            <div class="min-w-0">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider opacity-75">Round ${r.roundNum}</p>
+              <p class="font-display font-bold text-xs sm:text-sm truncate">${r.title}</p>
+              <p class="text-[10px] font-bold">${isActive ? `Q ${state.qInRoundIndex + 1}/4` : (isDone ? 'Completed' : 'Upcoming')}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * 5. TRIVIA TURN & STEAL LOGIC
+     */
+    function loadCurrentQuestion() {
+      // Show Trivia Phase, hide Sport Canvas Phase
+      document.getElementById('phase-sport').classList.add('hidden');
+      document.getElementById('phase-trivia').classList.remove('hidden');
+
+      // Q 0 & 2 belong to Player 1; Q 1 & 3 belong to Player 2
+      state.primaryPlayer = (state.qInRoundIndex % 2 === 0) ? 1 : 2;
+      state.answeringPlayer = state.primaryPlayer;
+      state.isStealAttempt = false;
+      state.disabledOptionIdx = -1;
+      state.questionResolved = false;
+      state.earnedShotsPlayer = null;
+
+      renderRoundTabs();
+      updateScoreboardHUD();
+      renderQuestionUI();
+    }
+
+    function renderQuestionUI() {
+      const roundObj = OLYMPIC_ROUNDS[state.roundIndex];
+      const globalIdx = state.roundIndex * 4 + state.qInRoundIndex;
+      const qObj = state.shuffledQuestions[globalIdx];
+
+      const activeName = state.answeringPlayer === 1 ? state.p1Name : state.p2Name;
+      const banner = document.getElementById('turn-banner');
+      const avatar = document.getElementById('turn-avatar');
+      const badge = document.getElementById('turn-badge');
+      const headline = document.getElementById('turn-headline');
+
+      avatar.textContent = state.answeringPlayer === 1 ? '🏃‍♂️' : '🏃‍♀️';
+      document.getElementById('question-counter-tag').textContent =
+        `Round ${roundObj.roundNum} • Question ${state.qInRoundIndex + 1} of 4`;
+      document.getElementById('reward-sport-label').textContent =
+        `${roundObj.icon} ${roundObj.shotLabel}`;
+
+      if (state.isStealAttempt) {
+        banner.className = "rounded-2xl p-3.5 sm:p-4 mb-5 flex flex-wrap items-center justify-between gap-3 border-2 border-amber-400 bg-amber-50 animate-steal";
+        badge.className = "px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[11px] font-black uppercase tracking-wider";
+        badge.textContent = "⚡ STEAL OPPORTUNITY!";
+        headline.textContent = `${activeName}'s Steal Chance! Answer right to steal 2 ${roundObj.title} Shots!`;
+      } else if (state.answeringPlayer === 1) {
+        banner.className = "rounded-2xl p-3.5 sm:p-4 mb-5 flex flex-wrap items-center justify-between gap-3 border-2 border-sky-300 bg-sky-50";
+        badge.className = "px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-[11px] font-extrabold uppercase tracking-wider";
+        badge.textContent = "Player 1 Turn";
+        headline.textContent = `${activeName} — Answer correctly for 2 ${roundObj.title} Shots!`;
+      } else {
+        banner.className = "rounded-2xl p-3.5 sm:p-4 mb-5 flex flex-wrap items-center justify-between gap-3 border-2 border-emerald-300 bg-emerald-50";
+        badge.className = "px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold uppercase tracking-wider";
+        badge.textContent = "Player 2 Turn";
+        headline.textContent = `${activeName} — Answer correctly for 2 ${roundObj.title} Shots!`;
+      }
+
+      document.getElementById('q-topic-pill').textContent = `📚 ${qObj.topic}`;
+      document.getElementById('q-prompt').textContent = qObj.q;
+      document.getElementById('q-feedback-box').classList.add('hidden');
+
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('q-options-grid').innerHTML = qObj.options.map((opt, idx) => {
+        const isDisabledFromWrong = idx === state.disabledOptionIdx;
+        if (isDisabledFromWrong) {
+          return `
+            <button disabled class="w-full text-left p-4 rounded-2xl border-2 border-rose-200 bg-rose-50/60 opacity-45 line-through flex items-center gap-3 cursor-not-allowed">
+              <span class="w-8 h-8 rounded-xl bg-rose-200 text-rose-800 font-black text-xs flex items-center justify-center shrink-0">${letters[idx]}</span>
+              <span class="font-bold text-sm text-rose-900">${opt}</span>
+            </button>
+          `;
+        }
+        return `
+          <button
+            id="opt-btn-${idx}"
+            onclick="handleTriviaChoice(${idx})"
+            class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/70 hover:border-sky-400 hover:bg-sky-50 transition flex items-center gap-3"
+          >
+            <span class="w-8 h-8 rounded-xl bg-white border border-slate-300 font-black text-xs text-slate-800 flex items-center justify-center shrink-0">${letters[idx]}</span>
+            <span class="font-bold text-sm text-slate-900">${opt}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function handleTriviaChoice(selectedIdx) {
+      if (state.questionResolved) return;
+
+      const roundObj = OLYMPIC_ROUNDS[state.roundIndex];
+      const globalIdx = state.roundIndex * 4 + state.qInRoundIndex;
+      const qObj = state.shuffledQuestions[globalIdx];
+      const isCorrect = selectedIdx === qObj.answer;
+
+      // Record accuracy stats
+      if (state.answeringPlayer === 1) {
+        state.p1Total++;
+        if (isCorrect) state.p1Correct++;
+      } else {
+        state.p2Total++;
+        if (isCorrect) state.p2Correct++;
+      }
+
+      const activeName = state.answeringPlayer === 1 ? state.p1Name : state.p2Name;
+
+      if (isCorrect) {
+        // CORRECT ANSWER! Either primary turn or successful steal!
+        state.questionResolved = true;
+        state.earnedShotsPlayer = state.answeringPlayer;
+
+        StadiumAudio.correct();
+
+        const bonus = state.isStealAttempt ? 120 : 100;
+        if (state.answeringPlayer === 1) state.p1Score += bonus;
+        else state.p2Score += bonus;
+        updateScoreboardHUD('q', state.answeringPlayer);
+
+        // Highlight options
+        qObj.options.forEach((_, idx) => {
+          const btn = document.getElementById(`opt-btn-${idx}`);
+          if (!btn) return;
+          btn.disabled = true;
+          if (idx === qObj.answer) {
+            btn.className = "w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 flex items-center gap-3";
+          } else {
+            btn.classList.add('opacity-50');
+          }
+        });
+
+        const fbBox = document.getElementById('q-feedback-box');
+        fbBox.className = "mt-5 p-4 rounded-2xl border-2 border-emerald-300 bg-emerald-50 text-emerald-950 animate-pop";
+        document.getElementById('q-fb-icon').textContent = state.isStealAttempt ? '⚡' : '✅';
+        document.getElementById('q-fb-title').textContent = state.isStealAttempt
+          ? `STEAL SUCCESSFUL! ${activeName} (+${bonus} PTS) wins 2 ${roundObj.title} Shots!`
+          : `CORRECT! ${activeName} (+${bonus} PTS) unlocks 2 ${roundObj.title} Shots!`;
+        document.getElementById('q-fb-explanation').textContent = qObj.explanation;
+
+        document.getElementById('btn-after-trivia-text').textContent =
+          `Start ${activeName}'s 2 ${roundObj.title} Shots ${roundObj.icon}`;
+        fbBox.classList.remove('hidden');
+
+      } else {
+        // WRONG ANSWER!
+        if (!state.isStealAttempt) {
+          // First miss -> Trigger STEAL OPPORTUNITY for the other player!
+          StadiumAudio.stealAlert();
+          state.isStealAttempt = true;
+          state.disabledOptionIdx = selectedIdx;
+          state.answeringPlayer = (state.primaryPlayer === 1) ? 2 : 1;
+          updateScoreboardHUD();
+          renderQuestionUI();
+        } else {
+          // Both players missed -> Show explanation and advance to next question turn
+          state.questionResolved = true;
+          state.earnedShotsPlayer = null;
+          StadiumAudio.buzzer();
+
+          qObj.options.forEach((_, idx) => {
+            const btn = document.getElementById(`opt-btn-${idx}`);
+            if (!btn) return;
+            btn.disabled = true;
+            if (idx === qObj.answer) {
+              btn.className = "w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 flex items-center gap-3";
+            } else if (idx === selectedIdx) {
+              btn.className = "w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-950 flex items-center gap-3";
+            } else {
+              btn.classList.add('opacity-50');
+            }
+          });
+
+          const fbBox = document.getElementById('q-feedback-box');
+          fbBox.className = "mt-5 p-4 rounded-2xl border-2 border-rose-300 bg-rose-50 text-rose-950 animate-pop";
+          document.getElementById('q-fb-icon').textContent = '📖';
+          document.getElementById('q-fb-title').textContent = `Both athletes missed! Study the correct answer:`;
+          document.getElementById('q-fb-explanation').textContent = qObj.explanation;
+
+          const nextTurnPlayer = (state.primaryPlayer === 1) ? state.p2Name : state.p1Name;
+          document.getElementById('btn-after-trivia-text').textContent =
+            `Continue to ${nextTurnPlayer}'s Question`;
+          fbBox.classList.remove('hidden');
+        }
+      }
+    }
+
+    function proceedAfterTrivia() {
+      if (state.earnedShotsPlayer !== null) {
+        // Enter the active Olympic Sport Mini-Game with 2 Shots!
+        startSportMiniGame(state.earnedShotsPlayer, OLYMPIC_ROUNDS[state.roundIndex]);
+      } else {
+        // Advance to next question turn
+        advanceToNextTurn();
+      }
+    }
+
+    function advanceToNextTurn() {
+      state.qInRoundIndex++;
+      if (state.qInRoundIndex >= 4) {
+        // Completed 4 questions in this round -> Next Olympic Sport Round!
+        state.qInRoundIndex = 0;
+        state.roundIndex++;
+      }
+
+      if (state.roundIndex >= OLYMPIC_ROUNDS.length) {
+        // All 4 Olympic Rounds Completed!
+        showFinalPodium();
+      } else {
+        StadiumAudio.whistle();
+        loadCurrentQuestion();
+      }
+    }
+
+    /**
+     * 6. 60FPS HTML5 CANVAS OLYMPIC SPORT MINI-GAMES ENGINE
+     * Supports:
+     *  - Round 1: Basketball (2 Arc Free-Throw Shots)
+     *  - Round 2: Football (2 Penalty Kicks vs Moving Goalkeeper)
+     *  - Round 3: Tennis (2 Precision Baseline Target Serves)
+     *  - Round 4: Archery (2 Bow & Arrow Bullseye Shots)
+     */
+    const SportEngine = {
+      canvas: null,
+      ctx: null,
+      animId: null,
+      sportId: 'basketball',
+      shooterPlayer: 1,
+      shotNum: 1, // 1 or 2
+      sessionPts: 0,
+      phase: 'aiming', // 'aiming' | 'flying' | 'result'
+      meterVal: 0.2,
+      meterDir: 1,
+      meterSpeed: 0.015,
+      // Projectile state
+      projX: 0,
+      projY: 0,
+      startX: 0,
+      startY: 0,
+      targetX: 0,
+      targetY: 0,
+      flightProgress: 0,
+      shotOutcome: null, // 'perfect' | 'good' | 'miss'
+      // Sport-specific entities
+      keeperX: 0.5,
+      keeperDir: 1,
+      archeryTargetY: 0.45,
+      archeryDir: 1,
+      particles: []
+    };
+
+    function startSportMiniGame(playerNum, roundObj) {
+      document.getElementById('phase-trivia').classList.add('hidden');
+      document.getElementById('phase-sport').classList.remove('hidden');
+
+      const shooterName = playerNum === 1 ? state.p1Name : state.p2Name;
+      document.getElementById('sport-header-icon').textContent = roundObj.icon;
+      document.getElementById('sport-header-title').textContent = roundObj.fullTitle;
+      document.getElementById('sport-shooter-label').textContent = `Active Athlete: ${shooterName}`;
+      document.getElementById('sport-control-hint').textContent = roundObj.hint;
+
+      SportEngine.canvas = document.getElementById('sport-canvas');
+      SportEngine.ctx = SportEngine.canvas.getContext('2d');
+      SportEngine.sportId = roundObj.sportId;
+      SportEngine.shooterPlayer = playerNum;
+      SportEngine.shotNum = 1;
+      SportEngine.sessionPts = 0;
+      SportEngine.particles = [];
+
+      document.getElementById('mini-session-pts').textContent = '0';
+      resizeSportCanvas();
+      prepareShot(1);
+
+      if (SportEngine.animId) cancelAnimationFrame(SportEngine.animId);
+      sportLoop();
+    }
+
+    function resizeSportCanvas() {
+      const c = SportEngine.canvas;
+      if (!c) return;
+      const rect = c.getBoundingClientRect();
+      c.width = Math.max(320, Math.floor(rect.width));
+      c.height = Math.max(320, Math.floor(rect.height));
+    }
+    window.addEventListener('resize', resizeSportCanvas);
+
+    function prepareShot(shotNumber) {
+      SportEngine.shotNum = shotNumber;
+      SportEngine.phase = 'aiming';
+      SportEngine.meterVal = 0.15;
+      SportEngine.meterDir = 1;
+      SportEngine.meterSpeed = shotNumber === 1 ? 0.015 : 0.019; // Slightly faster on Shot 2
+      SportEngine.flightProgress = 0;
+      SportEngine.shotOutcome = null;
+
+      document.getElementById('shot-counter-badge').textContent = `Shot ${shotNumber} of 2`;
+      document.getElementById('canvas-callout').classList.add('hidden');
+
+      const btn = document.getElementById('btn-sport-action');
+      btn.disabled = false;
+      const labels = {
+        basketball: '🏀 LOCK & SHOOT!',
+        football: '⚽ KICK PENALTY!',
+        tennis: '🎾 SERVE BALL!',
+        archery: '🏹 RELEASE ARROW!'
+      };
+      btn.textContent = labels[SportEngine.sportId] || 'SHOOT!';
+    }
+
+    // Keyboard Spacebar Support for Mini-Games
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        const sportVisible = !document.getElementById('phase-sport').classList.contains('hidden');
+        if (sportVisible) {
+          e.preventDefault();
+          handleSportTrigger();
+        }
+      }
+    });
+
+    // Clicking/tapping canvas also triggers shot
+    document.addEventListener('DOMContentLoaded', () => {
+      const c = document.getElementById('sport-canvas');
+      if (c) {
+        c.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          handleSportTrigger();
+        });
+      }
+    });
+
+    function handleSportTrigger() {
+      if (SportEngine.phase !== 'aiming') return;
+      SportEngine.phase = 'flying';
+      SportEngine.flightProgress = 0;
+      document.getElementById('btn-sport-action').disabled = true;
+
+      const w = SportEngine.canvas.width;
+      const h = SportEngine.canvas.height;
+      const m = SportEngine.meterVal; // 0..1
+
+      if (SportEngine.sportId === 'basketball') {
+        StadiumAudio.swish();
+        SportEngine.startX = w * 0.22;
+        SportEngine.startY = h * 0.72;
+        const hoopX = w * 0.78;
+        const hoopY = h * 0.36;
+
+        // Sweet spot: 0.42 to 0.58 = Perfect Swish; 0.30 to 0.70 = Rim bounce in; else miss
+        if (m >= 0.42 && m <= 0.58) {
+          SportEngine.shotOutcome = 'perfect';
+          SportEngine.targetX = hoopX;
+          SportEngine.targetY = hoopY + 12;
+        } else if (m >= 0.30 && m <= 0.70) {
+          SportEngine.shotOutcome = 'good';
+          SportEngine.targetX = hoopX;
+          SportEngine.targetY = hoopY + 10;
+        } else {
+          SportEngine.shotOutcome = 'miss';
+          SportEngine.targetX = hoopX + (m < 0.30 ? -55 : 48);
+          SportEngine.targetY = hoopY - 15;
+        }
+
+      } else if (SportEngine.sportId === 'football') {
+        StadiumAudio.kick();
+        SportEngine.startX = w * 0.5;
+        SportEngine.startY = h * 0.84;
+        // m maps horizontally across goal (0.25w to 0.75w)
+        const kickX = w * (0.26 + m * 0.48);
+        const kickY = h * 0.32;
+        SportEngine.targetX = kickX;
+        SportEngine.targetY = kickY;
+
+        const keeperPx = w * SportEngine.keeperX;
+        const distToKeeper = Math.abs(kickX - keeperPx);
+        const inGoal = kickX >= w * 0.28 && kickX <= w * 0.72;
+
+        if (!inGoal || distToKeeper < 36) {
+          SportEngine.shotOutcome = 'miss';
+        } else if (kickX < w * 0.36 || kickX > w * 0.64) {
+          SportEngine.shotOutcome = 'perfect'; // Top corner!
+        } else {
+          SportEngine.shotOutcome = 'good';
+        }
+
+      } else if (SportEngine.sportId === 'tennis') {
+        StadiumAudio.tennisHit();
+        SportEngine.startX = w * 0.5;
+        SportEngine.startY = h * 0.85;
+        const serveX = w * (0.30 + m * 0.40);
+        const serveY = h * 0.28;
+        SportEngine.targetX = serveX;
+        SportEngine.targetY = serveY;
+
+        if (m >= 0.41 && m <= 0.59) {
+          SportEngine.shotOutcome = 'perfect';
+        } else if (m >= 0.28 && m <= 0.72) {
+          SportEngine.shotOutcome = 'good';
+        } else {
+          SportEngine.shotOutcome = 'miss';
+          SportEngine.targetY = h * 0.14; // Long out!
+        }
+
+      } else if (SportEngine.sportId === 'archery') {
+        StadiumAudio.bowTwang();
+        SportEngine.startX = w * 0.18;
+        SportEngine.startY = h * 0.52;
+        const targetBoardX = w * 0.80;
+        const aimY = h * (0.20 + m * 0.60);
+        SportEngine.targetX = targetBoardX;
+        SportEngine.targetY = aimY;
+
+        const bullseyeY = h * SportEngine.archeryTargetY;
+        const offset = Math.abs(aimY - bullseyeY);
+        if (offset <= 18) {
+          SportEngine.shotOutcome = 'perfect';
+        } else if (offset <= 46) {
+          SportEngine.shotOutcome = 'good';
+        } else {
+          SportEngine.shotOutcome = 'miss';
+        }
+      }
+    }
+
+    function resolveShotFlight() {
+      SportEngine.phase = 'result';
+      let pts = 0;
+      let title = "";
+      let sub = "";
+      let colorCls = "text-emerald-600";
+
+      if (SportEngine.shotOutcome === 'perfect') {
+        pts = 150;
+        if (SportEngine.shooterPlayer === 1) state.p1Goals++;
+        else state.p2Goals++;
+        StadiumAudio.crowdCheer();
+        spawnParticles(SportEngine.targetX, SportEngine.targetY, '#F59E0B', 28);
+        const perfectTitles = {
+          basketball: 'SWISH! +150 PTS',
+          football: 'TOP CORNER GOAL! +150 PTS',
+          tennis: 'UNRETURNABLE ACE! +150 PTS',
+          archery: 'GOLD BULLSEYE! +150 PTS'
+        };
+        title = perfectTitles[SportEngine.sportId];
+        sub = "Olympic Gold Standard! (+1 Goal)";
+        colorCls = "text-amber-600";
+      } else if (SportEngine.shotOutcome === 'good') {
+        pts = 100;
+        if (SportEngine.shooterPlayer === 1) state.p1Goals++;
+        else state.p2Goals++;
+        StadiumAudio.correct();
+        spawnParticles(SportEngine.targetX, SportEngine.targetY, '#10B981', 18);
+        const goodTitles = {
+          basketball: 'BASKET SCORED! +100 PTS',
+          football: 'GOAL! +100 PTS',
+          tennis: 'IN BOUNDS WINNER! +100 PTS',
+          archery: 'TARGET HIT! +100 PTS'
+        };
+        title = goodTitles[SportEngine.sportId];
+        sub = "Great Athletic Precision! (+1 Goal)";
+        colorCls = "text-emerald-600";
+      } else {
+        pts = 0;
+        StadiumAudio.buzzer();
+        const missTitles = {
+          basketball: 'RIMMED OUT! +0 PTS',
+          football: 'SAVED / WIDE! +0 PTS',
+          tennis: 'OUT OF BOUNDS! +0 PTS',
+          archery: 'MISSED TARGET! +0 PTS'
+        };
+        title = missTitles[SportEngine.sportId];
+        sub = "Keep focusing on the sweet spot!";
+        colorCls = "text-rose-600";
+      }
+
+      SportEngine.sessionPts += pts;
+      document.getElementById('mini-session-pts').textContent = SportEngine.sessionPts;
+
+      if (SportEngine.shooterPlayer === 1) state.p1Score += pts;
+      else state.p2Score += pts;
+      updateScoreboardHUD(pts > 0 ? 'g' : null, SportEngine.shooterPlayer);
+
+      const callout = document.getElementById('canvas-callout');
+      const cTitle = document.getElementById('canvas-callout-title');
+      cTitle.textContent = title;
+      cTitle.className = `font-display text-2xl sm:text-4xl font-bold ${colorCls}`;
+      document.getElementById('canvas-callout-sub').textContent = sub;
+      callout.classList.remove('hidden');
+
+      setTimeout(() => {
+        if (SportEngine.shotNum === 1) {
+          // Proceed to Shot 2 of 2!
+          prepareShot(2);
+        } else {
+          // Both 2 shots completed -> Return to Trivia for next player's question!
+          cancelAnimationFrame(SportEngine.animId);
+          advanceToNextTurn();
+        }
+      }, 1350);
+    }
+
+    function spawnParticles(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2 + Math.random() * 5;
+        SportEngine.particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          life: 1.0,
+          color
+        });
+      }
+    }
+
+    function sportLoop() {
+      const ctx = SportEngine.ctx;
+      const c = SportEngine.canvas;
+      if (!ctx || !c) return;
+      const w = c.width;
+      const h = c.height;
+
+      // Update aiming oscillator
+      if (SportEngine.phase === 'aiming') {
+        SportEngine.meterVal += SportEngine.meterDir * SportEngine.meterSpeed;
+        if (SportEngine.meterVal >= 1) { SportEngine.meterVal = 1; SportEngine.meterDir = -1; }
+        if (SportEngine.meterVal <= 0) { SportEngine.meterVal = 0; SportEngine.meterDir = 1; }
+      }
+
+      // Move Goalkeeper in Football
+      if (SportEngine.sportId === 'football') {
+        SportEngine.keeperX += SportEngine.keeperDir * 0.008;
+        if (SportEngine.keeperX > 0.68) { SportEngine.keeperX = 0.68; SportEngine.keeperDir = -1; }
+        if (SportEngine.keeperX < 0.32) { SportEngine.keeperX = 0.32; SportEngine.keeperDir = 1; }
+      }
+
+      // Move Target in Archery
+      if (SportEngine.sportId === 'archery' && SportEngine.phase === 'aiming') {
+        SportEngine.archeryTargetY += SportEngine.archeryDir * 0.006;
+        if (SportEngine.archeryTargetY > 0.68) { SportEngine.archeryTargetY = 0.68; SportEngine.archeryDir = -1; }
+        if (SportEngine.archeryTargetY < 0.26) { SportEngine.archeryTargetY = 0.26; SportEngine.archeryDir = 1; }
+      }
+
+      // Update projectile flight
+      if (SportEngine.phase === 'flying') {
+        SportEngine.flightProgress += 0.032;
+        if (SportEngine.flightProgress >= 1) {
+          SportEngine.flightProgress = 1;
+          resolveShotFlight();
+        }
+      }
+
+      // Clear & Draw Stadium Sky Backdrop
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+      skyGrad.addColorStop(0, '#E0F2FE');
+      skyGrad.addColorStop(0.6, '#F0F9FF');
+      skyGrad.addColorStop(1, '#DCFCE7');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Draw Sport-Specific Court / Field / Range
+      if (SportEngine.sportId === 'basketball') drawBasketballScene(ctx, w, h);
+      else if (SportEngine.sportId === 'football') drawFootballScene(ctx, w, h);
+      else if (SportEngine.sportId === 'tennis') drawTennisScene(ctx, w, h);
+      else if (SportEngine.sportId === 'archery') drawArcheryScene(ctx, w, h);
+
+      // Update & Draw Celebration Particles
+      for (let i = SportEngine.particles.length - 1; i >= 0; i--) {
+        const p = SportEngine.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.15;
+        p.life -= 0.025;
+        if (p.life <= 0) {
+          SportEngine.particles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      SportEngine.animId = requestAnimationFrame(sportLoop);
+    }
+
+    /**
+     * 7. FULL-SCREEN WINNER CELEBRATION & MEDAL CEREMONY
+     */
+    function showFinalPodium() {
+      StadiumAudio.crowdCheer();
+      spawnConfetti(75);
+
+      document.getElementById('screen-arena').classList.add('hidden');
+      document.getElementById('screen-arena').classList.remove('flex');
+      document.getElementById('screen-podium').classList.remove('hidden');
+
+      const p1Wins = state.p1Score > state.p2Score;
+      const p2Wins = state.p2Score > state.p1Score;
+      const isTie = state.p1Score === state.p2Score;
+
+      const winnerTag = document.getElementById('winner-subtitle-tag');
+      const giantName = document.getElementById('winner-giant-name');
+
+      if (isTie) {
+        winnerTag.textContent = "🤝 CO-GOLD OLYMPIC CHAMPIONS 🤝";
+        giantName.textContent = `${state.p1Name} & ${state.p2Name}`;
+      } else if (p1Wins) {
+        winnerTag.textContent = "🥇 OLYMPIC GOLD CHAMPION 🥇";
+        giantName.textContent = state.p1Name.toUpperCase();
+      } else {
+        winnerTag.textContent = "🥇 OLYMPIC GOLD CHAMPION 🥇";
+        giantName.textContent = state.p2Name.toUpperCase();
+      }
+
+      const firstCard = p2Wins
+        ? { name: state.p2Name, score: state.p2Score, avatar: '🏃‍♀️', q: state.p2Correct, g: state.p2Goals, isChamp: true }
+        : { name: state.p1Name, score: state.p1Score, avatar: '🏃‍♂️', q: state.p1Correct, g: state.p1Goals, isChamp: true };
+
+      const secondCard = p2Wins
+        ? { name: state.p1Name, score: state.p1Score, avatar: '🏃‍♂️', q: state.p1Correct, g: state.p1Goals, isChamp: isTie }
+        : { name: state.p2Name, score: state.p2Score, avatar: '🏃‍♀️', q: state.p2Correct, g: state.p2Goals, isChamp: isTie };
+
+      const grid = document.getElementById('podium-cards-grid');
+      grid.innerHTML = [firstCard, secondCard].map((pl, idx) => `
+        <div class="p-6 rounded-3xl ${pl.isChamp ? 'bg-gradient-to-b from-amber-50 to-amber-100/80 border-4 border-amber-400 shadow-xl' : 'bg-gradient-to-b from-slate-50 to-sky-50 border-2 border-slate-300 shadow-md'} flex flex-col justify-between">
+          <div>
+            <div class="text-4xl mb-1">${pl.isChamp ? '🥇' : '🥈'}</div>
+            <span class="px-3 py-1 rounded-full ${pl.isChamp ? 'bg-amber-400 text-slate-950' : 'bg-slate-200 text-slate-800'} font-black text-xs uppercase tracking-wider">
+              ${isTie ? 'Co-Champion' : (idx === 0 ? '1st Place Winner' : '2nd Place Runner-Up')}
+            </span>
+            <div class="text-4xl my-2">${pl.avatar}</div>
+            <h3 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">${pl.name}</h3>
+            <p class="font-display text-3xl font-bold ${pl.isChamp ? 'text-amber-600' : 'text-sky-600'} mt-1">${pl.score.toLocaleString()} PTS</p>
+          </div>
+
+          <!-- Dual Stat Breakdown: Correct Questions + Goals Scored -->
+          <div class="grid grid-cols-2 gap-2.5 mt-4 pt-4 border-t border-slate-300/70">
+            <div class="bg-white p-2.5 rounded-2xl border border-emerald-200">
+              <p class="text-[10px] font-extrabold uppercase text-slate-500">Correct Questions</p>
+              <p class="font-display text-xl font-bold text-emerald-600 mt-0.5">✅ ${pl.q}</p>
+            </div>
+            <div class="bg-white p-2.5 rounded-2xl border border-sky-200">
+              <p class="text-[10px] font-extrabold uppercase text-slate-500">Goals / Shots Scored</p>
+              <p class="font-display text-xl font-bold text-sky-600 mt-0.5">⚽ ${pl.g}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * SPORT 1: BASKETBALL FREE-THROW RENDERER
+     */
+    function drawBasketballScene(ctx, w, h) {
+      // Polished Hardwood Floor
+      ctx.fillStyle = '#FDE68A';
+      ctx.fillRect(0, h * 0.76, w, h * 0.24);
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.76);
+      ctx.lineTo(w, h * 0.76);
+      ctx.stroke();
+
+      // Backboard & Pole on Right
+      const hoopX = w * 0.78;
+      const hoopY = h * 0.36;
+      ctx.fillStyle = '#64748B';
+      ctx.fillRect(hoopX + 34, hoopY - 40, 10, h * 0.40 + 40);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#0284C7';
+      ctx.lineWidth = 4;
+      ctx.fillRect(hoopX + 24, hoopY - 55, 12, 72);
+      ctx.strokeRect(hoopX + 24, hoopY - 55, 12, 72);
+
+      // Net
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(hoopX - 20, hoopY);
+      ctx.lineTo(hoopX - 12, hoopY + 34);
+      ctx.lineTo(hoopX + 12, hoopY + 34);
+      ctx.lineTo(hoopX + 20, hoopY);
+      ctx.stroke();
+
+      // Rim
+      ctx.strokeStyle = '#EA580C';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(hoopX - 22, hoopY);
+      ctx.lineTo(hoopX + 24, hoopY);
+      ctx.stroke();
+
+      // Power Meter Bar on Left (when aiming)
+      const barX = w * 0.08;
+      const barY = h * 0.20;
+      const barH = h * 0.50;
+      ctx.fillStyle = '#E2E8F0';
+      ctx.beginPath();
+      ctx.roundRect(barX, barY, 22, barH, 11);
+      ctx.fill();
+
+      // Green Sweet Spot Zone
+      ctx.fillStyle = '#10B981';
+      ctx.fillRect(barX + 2, barY + barH * 0.38, 18, barH * 0.24);
+
+      // Moving Needle
+      const needleY = barY + (1 - SportEngine.meterVal) * barH;
+      ctx.fillStyle = '#0F172A';
+      ctx.fillRect(barX - 5, needleY - 3, 32, 6);
+
+      // Basketball Position
+      let bx = w * 0.22;
+      let by = h * 0.72;
+      if (SportEngine.phase === 'flying' || SportEngine.phase === 'result') {
+        const t = SportEngine.flightProgress;
+        bx = SportEngine.startX + (SportEngine.targetX - SportEngine.startX) * t;
+        const linearY = SportEngine.startY + (SportEngine.targetY - SportEngine.startY) * t;
+        const arcLift = Math.sin(t * Math.PI) * (h * 0.38);
+        by = linearY - arcLift;
+      }
+
+      // Draw Basketball
+      ctx.fillStyle = '#F97316';
+      ctx.strokeStyle = '#7C2D12';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(bx, by, 17, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    /**
+     * SPORT 2: FOOTBALL PENALTY KICK RENDERER
+     */
+    function drawFootballScene(ctx, w, h) {
+      // Mint Green Pitch
+      ctx.fillStyle = '#86EFAC';
+      ctx.fillRect(0, h * 0.46, w, h * 0.54);
+
+      // Goal Frame
+      const gx1 = w * 0.26;
+      const gx2 = w * 0.74;
+      const gy1 = h * 0.18;
+      const gy2 = h * 0.46;
+
+      // Net Background
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.fillRect(gx1, gy1, gx2 - gx1, gy2 - gy1);
+
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 7;
+      ctx.strokeRect(gx1, gy1, gx2 - gx1, gy2 - gy1);
+
+      // Moving Goalkeeper
+      const kx = w * SportEngine.keeperX;
+      const ky = h * 0.35;
+      ctx.fillStyle = '#F59E0B';
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(kx - 20, ky - 22, 40, 48, 10);
+      ctx.fill();
+      ctx.stroke();
+      // Keeper Head
+      ctx.fillStyle = '#FDE68A';
+      ctx.beginPath();
+      ctx.arc(kx, ky - 32, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Aiming Crosshair along Goal Line
+      const aimX = w * (0.26 + SportEngine.meterVal * 0.48);
+      ctx.strokeStyle = '#EF4444';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(aimX, h * 0.32, 14, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Soccer Ball
+      let bx = w * 0.5;
+      let by = h * 0.84;
+      let radius = 19;
+      if (SportEngine.phase === 'flying' || SportEngine.phase === 'result') {
+        const t = SportEngine.flightProgress;
+        bx = SportEngine.startX + (SportEngine.targetX - SportEngine.startX) * t;
+        by = SportEngine.startY + (SportEngine.targetY - SportEngine.startY) * t - Math.sin(t * Math.PI) * 35;
+        radius = 19 - t * 6;
+      }
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(bx, by, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    /**
+     * SPORT 3: TENNIS SERVE RENDERER
+     */
+    function drawTennisScene(ctx, w, h) {
+      // Blue & Green Olympic Hardcourt
+      ctx.fillStyle = '#38BDF8';
+      ctx.fillRect(w * 0.18, h * 0.18, w * 0.64, h * 0.72);
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(w * 0.22, h * 0.20, w * 0.56, h * 0.68);
+
+      // Center Net
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fillRect(w * 0.16, h * 0.50, w * 0.68, 10);
+
+      // Sweet Spot Target Ring on Far Court
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.35)';
+      ctx.strokeStyle = '#10B981';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(w * 0.50, h * 0.28, 48, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Horizontal Aim Indicator
+      const aimX = w * (0.30 + SportEngine.meterVal * 0.40);
+      ctx.fillStyle = '#F59E0B';
+      ctx.beginPath();
+      ctx.arc(aimX, h * 0.28, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Neon Tennis Ball
+      let bx = w * 0.5;
+      let by = h * 0.85;
+      if (SportEngine.phase === 'flying' || SportEngine.phase === 'result') {
+        const t = SportEngine.flightProgress;
+        bx = SportEngine.startX + (SportEngine.targetX - SportEngine.startX) * t;
+        by = SportEngine.startY + (SportEngine.targetY - SportEngine.startY) * t - Math.sin(t * Math.PI) * 55;
+      }
+
+      ctx.fillStyle = '#BEF264';
+      ctx.strokeStyle = '#3F6212';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(bx, by, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    /**
+     * SPORT 4: ARCHERY BULLSEYE RENDERER
+     */
+    function drawArcheryScene(ctx, w, h) {
+      // Grassy Archery Field
+      ctx.fillStyle = '#A7F3D0';
+      ctx.fillRect(0, h * 0.76, w, h * 0.24);
+
+      // Archery Target Board on Right
+      const tx = w * 0.80;
+      const ty = h * SportEngine.archeryTargetY;
+      const rings = [
+        { r: 54, color: '#FFFFFF' },
+        { r: 42, color: '#0284C7' },
+        { r: 29, color: '#EF4444' },
+        { r: 16, color: '#FACC15' }
+      ];
+      rings.forEach(ring => {
+        ctx.fillStyle = ring.color;
+        ctx.strokeStyle = '#1E293B';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(tx, ty, ring.r * 0.45, ring.r, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // Bow on Left
+      const bowX = w * 0.18;
+      const bowY = h * 0.52;
+      ctx.strokeStyle = '#92400E';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(bowX - 15, bowY, 48, -Math.PI * 0.4, Math.PI * 0.4);
+      ctx.stroke();
+
+      // Aiming Sight Laser Line
+      const aimY = h * (0.20 + SportEngine.meterVal * 0.60);
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.5)';
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(bowX + 15, bowY);
+      ctx.lineTo(tx, aimY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Arrow
+      let ax = bowX + 10;
+      let ay = bowY;
+      if (SportEngine.phase === 'flying' || SportEngine.phase === 'result') {
+        const t = SportEngine.flightProgress;
+        ax = SportEngine.startX + (SportEngine.targetX - SportEngine.startX) * t;
+        ay = SportEngine.startY + (SportEngine.targetY - SportEngine.startY) * t;
+      }
+
+      ctx.strokeStyle = '#1E293B';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(ax - 28, ay);
+      ctx.lineTo(ax + 12, ay);
+      ctx.stroke();
+
+      // Arrowhead
+      ctx.fillStyle = '#64748B';
+      ctx.beginPath();
+      ctx.moveTo(ax + 18, ay);
+      ctx.lineTo(ax + 8, ay - 5);
+      ctx.lineTo(ax + 8, ay + 5);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function toggleRulesModal(show) {
+      const m = document.getElementById('rules-modal');
+      if (show) m.classList.remove('hidden');
+      else m.classList.add('hidden');
+    }
+
+    function spawnConfetti(count = 40) {
+      const colors = ['#0284C7', '#10B981', '#F59E0B', '#EC4899', '#8B5CF6'];
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.width = `${8 + Math.random() * 8}px`;
+        piece.style.height = `${8 + Math.random() * 8}px`;
+        piece.style.borderRadius = i % 2 === 0 ? '50%' : '2px';
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = `${2.2 + Math.random() * 2.5}s`;
+        piece.style.animationDelay = `${Math.random() * 0.5}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 5200);
+      }
+    }
+  </script>
+</body>
+</html>
